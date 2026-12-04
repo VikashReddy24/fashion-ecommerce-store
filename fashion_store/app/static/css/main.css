@@ -1,0 +1,684 @@
+:root {
+  --velora-ivory: #F7F5F0;
+  --velora-white: #FFFFFF;
+  --velora-black: #171717;
+  --velora-charcoal: #292929;
+  --velora-muted: #777777;
+  --velora-sand: #D8CBB8;
+  --velora-olive: #70745B;
+  --velora-border: #E5DFD3;
+  --velora-font-serif: "Cormorant Garamond", Georgia, serif;
+  --velora-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  overflow-x: hidden;
+}
+
+.velora-body {
+  background-color: var(--velora-ivory);
+  color: var(--velora-black);
+  font-family: var(--velora-font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.velora-container {
+  max-width: 1400px;
+  padding-left: clamp(1rem, 3vw, 2.5rem);
+  padding-right: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* Typography */
+.velora-serif-title, h1.editorial-h1, h2.editorial-h2 {
+  font-family: var(--velora-font-serif);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--velora-black);
+}
+
+.velora-eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--velora-muted);
+  font-weight: 500;
+}
+
+.velora-field-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--velora-charcoal);
+  font-weight: 500;
+}
+
+/* Announcement Bar */
+.velora-announcement {
+  background-color: var(--velora-black);
+  color: var(--velora-ivory);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  padding: 0.5rem 1rem;
+}
+
+/* Header & Navigation */
+.velora-header {
+  background-color: var(--velora-ivory);
+  border-bottom: 1px solid var(--velora-border);
+  z-index: 1030;
+}
+
+.velora-navbar {
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+
+.velora-wordmark {
+  font-family: var(--velora-font-serif);
+  font-size: 1.65rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--velora-black);
+  text-decoration: none;
+}
+
+.velora-wordmark:hover {
+  color: var(--velora-black);
+}
+
+.velora-nav-links .nav-link {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--velora-charcoal);
+  font-weight: 500;
+  padding: 0.35rem 0;
+  position: relative;
+}
+
+.velora-nav-links .nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 1px;
+  background-color: var(--velora-black);
+  transition: width 0.25s ease;
+}
+
+.velora-nav-links .nav-link:hover::after,
+.velora-nav-links .nav-link.active::after {
+  width: 100%;
+}
+
+.velora-sale-link {
+  color: var(--velora-olive) !important;
+}
+
+.velora-icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--velora-black);
+  padding: 0.25rem 0.35rem;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.velora-icon-btn:hover, .velora-icon-btn:focus {
+  color: var(--velora-olive);
+  box-shadow: none;
+}
+
+.no-caret::after {
+  display: none !important;
+}
+
+.velora-badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  background-color: var(--velora-black);
+  color: var(--velora-white);
+  font-size: 0.65rem;
+  line-height: 17px;
+  text-align: center;
+  border-radius: 50%;
+}
+
+/* Search Drawer & Live Results */
+.velora-search-bar {
+  background-color: var(--velora-white);
+  border-top: 1px solid var(--velora-border);
+  border-bottom: 1px solid var(--velora-border);
+}
+
+.velora-search-input {
+  border: none;
+  border-bottom: 1px solid var(--velora-sand);
+  border-radius: 0;
+  padding-left: 0;
+  background: transparent;
+}
+
+.velora-search-input:focus {
+  box-shadow: none;
+  border-color: var(--velora-black);
+}
+
+.velora-live-results {
+  background: var(--velora-white);
+  border: 1px solid var(--velora-border);
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.velora-live-result-item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem 1rem;
+  text-decoration: none;
+  color: var(--velora-black);
+  border-bottom: 1px solid var(--velora-border);
+}
+
+.velora-live-result-item:hover {
+  background-color: var(--velora-ivory);
+}
+
+.velora-live-result-item img {
+  width: 44px;
+  height: 56px;
+  object-fit: cover;
+}
+
+/* Buttons & Inputs (Architectural Sharp Corners) */
+.velora-btn-dark {
+  background-color: var(--velora-black);
+  color: var(--velora-white);
+  border: 1px solid var(--velora-black);
+  border-radius: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.78rem 1.75rem;
+  font-weight: 500;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.velora-btn-dark:hover, .velora-btn-dark:focus {
+  background-color: var(--velora-charcoal);
+  border-color: var(--velora-charcoal);
+  color: var(--velora-white);
+}
+
+.velora-btn-light {
+  background-color: var(--velora-white);
+  color: var(--velora-black);
+  border: 1px solid var(--velora-white);
+  border-radius: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.72rem 1.5rem;
+  font-weight: 500;
+}
+
+.velora-btn-light:hover {
+  background-color: var(--velora-ivory);
+  color: var(--velora-black);
+}
+
+.velora-btn-outline {
+  background-color: transparent;
+  color: var(--velora-black);
+  border: 1px solid var(--velora-black);
+  border-radius: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.72rem 1.5rem;
+  font-weight: 500;
+}
+
+.velora-btn-outline:hover {
+  background-color: var(--velora-black);
+  color: var(--velora-white);
+}
+
+.velora-input, .velora-select {
+  border-radius: 0;
+  border: 1px solid var(--velora-sand);
+  background-color: var(--velora-white);
+  color: var(--velora-black);
+  font-size: 0.9rem;
+  padding: 0.65rem 0.85rem;
+}
+
+.velora-input:focus, .velora-select:focus {
+  border-color: var(--velora-black);
+  box-shadow: none;
+}
+
+.velora-dropdown {
+  border-radius: 0;
+  border: 1px solid var(--velora-border);
+  background-color: var(--velora-white);
+  min-width: 210px;
+}
+
+.velora-dropdown .dropdown-item {
+  font-size: 0.85rem;
+  padding: 0.5rem 1rem;
+}
+
+.velora-dropdown .dropdown-item:active {
+  background-color: var(--velora-black);
+}
+
+/* Mobile Offcanvas */
+.velora-offcanvas {
+  background-color: var(--velora-ivory);
+}
+
+.velora-mobile-links li a {
+  display: block;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--velora-border);
+  color: var(--velora-black);
+  text-decoration: none;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Hero Section */
+.velora-hero {
+  position: relative;
+  min-height: 78vh;
+  display: flex;
+  align-items: flex-end;
+  background-color: var(--velora-charcoal);
+  overflow: hidden;
+}
+
+.velora-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  filter: brightness(0.76);
+}
+
+.velora-hero-content {
+  position: relative;
+  z-index: 2;
+  color: var(--velora-white);
+  padding: 4rem 0;
+  max-width: 680px;
+}
+
+.velora-hero-title {
+  font-family: var(--velora-font-serif);
+  font-size: clamp(2.5rem, 5.5vw, 4.4rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  color: var(--velora-white);
+}
+
+/* Section Spacing */
+.velora-section {
+  padding-top: clamp(3rem, 6vw, 5.5rem);
+  padding-bottom: clamp(3rem, 6vw, 5.5rem);
+}
+
+.velora-surface-white {
+  background-color: var(--velora-white);
+}
+
+/* Category Cards */
+.velora-category-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background-color: var(--velora-sand);
+  text-decoration: none;
+}
+
+.velora-category-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.velora-category-card:hover img {
+  transform: scale(1.04);
+}
+
+.velora-category-label {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1.5rem 1.25rem 1.15rem;
+  background: linear-gradient(to top, rgba(23, 23, 23, 0.72), transparent);
+  color: var(--velora-white);
+}
+
+/* Product Cards */
+.velora-product-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.velora-product-media {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  background-color: #ECE8DF;
+  overflow: hidden;
+}
+
+.velora-product-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s ease;
+}
+
+.velora-product-card:hover .velora-product-img {
+  transform: scale(1.03);
+}
+
+.velora-tag {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  background-color: var(--velora-white);
+  color: var(--velora-black);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.55rem;
+  font-weight: 500;
+}
+
+.velora-tag-sale {
+  background-color: var(--velora-olive);
+  color: var(--velora-white);
+}
+
+.velora-wishlist-btn {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  width: 34px;
+  height: 34px;
+  background-color: rgba(255, 255, 255, 0.92);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--velora-black);
+  transition: background-color 0.2s ease;
+}
+
+.velora-wishlist-btn.active {
+  color: #9E2A2B;
+}
+
+.velora-card-overlay {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.velora-product-card:hover .velora-card-overlay {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 767.98px) {
+  .velora-card-overlay {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.velora-product-info {
+  padding-top: 0.85rem;
+}
+
+.velora-product-brand {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--velora-muted);
+}
+
+.velora-product-rating {
+  font-size: 0.75rem;
+  color: var(--velora-charcoal);
+}
+
+.velora-product-title {
+  font-family: var(--velora-font-sans);
+  font-size: 0.92rem;
+  font-weight: 500;
+  margin: 0.2rem 0 0.25rem;
+}
+
+.velora-product-title a {
+  color: var(--velora-black);
+  text-decoration: none;
+}
+
+.velora-product-price {
+  font-size: 0.88rem;
+  color: var(--velora-charcoal);
+}
+
+.velora-price-compare {
+  text-decoration: line-through;
+  color: var(--velora-muted);
+  margin-left: 0.45rem;
+  font-size: 0.82rem;
+}
+
+.velora-swatch-row {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.velora-swatch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(23, 23, 23, 0.22);
+  display: inline-block;
+}
+
+/* Variant Selectors (Detail & Quick View) */
+.velora-color-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 2px;
+  background-clip: content-box;
+  cursor: pointer;
+}
+
+.velora-color-btn.active {
+  border-color: var(--velora-black);
+}
+
+.velora-size-btn {
+  min-width: 48px;
+  height: 40px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--velora-sand);
+  background-color: var(--velora-white);
+  color: var(--velora-black);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.velora-size-btn.active {
+  background-color: var(--velora-black);
+  color: var(--velora-white);
+  border-color: var(--velora-black);
+}
+
+.velora-size-btn:disabled {
+  opacity: 0.38;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* Modal */
+.velora-modal-content {
+  border-radius: 0;
+  border: 1px solid var(--velora-border);
+  background-color: var(--velora-white);
+  position: relative;
+}
+
+.velora-modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 5;
+}
+
+.velora-qv-media {
+  min-height: 360px;
+  background-color: var(--velora-ivory);
+}
+
+/* Order Timeline */
+.velora-timeline {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  margin: 1.5rem 0;
+  gap: 0.5rem;
+}
+
+.velora-timeline-step {
+  flex: 1;
+  text-align: center;
+  position: relative;
+}
+
+.velora-timeline-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--velora-sand);
+  background: var(--velora-white);
+  margin: 0 auto 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+}
+
+.velora-timeline-step.completed .velora-timeline-dot {
+  background: var(--velora-black);
+  border-color: var(--velora-black);
+  color: var(--velora-white);
+}
+
+/* Footer */
+.velora-footer {
+  background-color: var(--velora-white);
+  border-top: 1px solid var(--velora-border);
+  padding-top: 4rem;
+  padding-bottom: 2.5rem;
+}
+
+.velora-footer-heading {
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 1.15rem;
+}
+
+.velora-footer-text {
+  font-size: 0.875rem;
+  color: var(--velora-muted);
+}
+
+.velora-footer-links li {
+  margin-bottom: 0.55rem;
+}
+
+.velora-footer-links a,
+.velora-social-link,
+.velora-text-link {
+  color: var(--velora-charcoal);
+  text-decoration: none;
+  font-size: 0.875rem;
+}
+
+.velora-footer-links a:hover,
+.velora-social-link:hover,
+.velora-text-link:hover {
+  color: var(--velora-black);
+  text-decoration: underline;
+}
+
+.velora-tag-soldout {
+  background-color: var(--velora-charcoal);
+  color: var(--velora-white);
+}
+
+.velora-filter-chip {
+  display: inline-block;
+  border: 1px solid var(--velora-sand);
+  background-color: var(--velora-white);
+  color: var(--velora-charcoal);
+  padding: 0.22rem 0.6rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.velora-brand-tile {
+  background-color: var(--velora-ivory);
+  border-color: var(--velora-border) !important;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.velora-brand-tile:hover {
+  background-color: var(--velora-white);
+  border-color: var(--velora-black) !important;
+}
+
+.velora-campaign-band {
+  background-color: var(--velora-charcoal);
+  color: var(--velora-ivory);
+}
+
+.velora-footer-meta {
+  color: var(--velora-muted);
+}

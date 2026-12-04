@@ -1,0 +1,48 @@
+<div class="modal fade" id="veloraQuickViewModal" tabindex="-1" aria-labelledby="quickViewTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content velora-modal-content">
+      <button type="button" class="btn-close velora-modal-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="modal-body p-0">
+        <div class="row g-0">
+          <div class="col-12 col-md-6 velora-qv-media">
+            <img id="qv-image" src="" alt="Product preview" class="w-100 h-100 object-fit-cover">
+          </div>
+          <div class="col-12 col-md-6 p-4 p-lg-5 d-flex flex-column justify-content-between">
+            <div>
+              <p class="velora-eyebrow mb-1" id="qv-brand"></p>
+              <h4 class="velora-serif-title mb-2" id="qv-title"></h4>
+              <div class="d-flex align-items-center gap-2 mb-3" id="qv-price-wrap"></div>
+              <p class="small text-muted mb-4" id="qv-description"></p>
+
+              <!-- Color Selection -->
+              <div class="mb-3">
+                <label class="velora-field-label d-block mb-2">
+                  Color: <span id="qv-selected-color-label" class="text-dark fw-medium">—</span>
+                </label>
+                <div class="d-flex flex-wrap gap-2" id="qv-colors"></div>
+              </div>
+
+              <!-- Size Selection -->
+              <div class="mb-3">
+                <label class="velora-field-label d-block mb-2">Size</label>
+                <div class="d-flex flex-wrap gap-2" id="qv-sizes"></div>
+              </div>
+
+              <div class="small mb-3" id="qv-stock-status"></div>
+            </div>
+
+            <div>
+              <div class="d-flex gap-2 mb-3">
+                <input type="number" id="qv-qty" class="form-control velora-input text-center" value="1" min="1" max="10" style="width: 78px;" aria-label="Quantity">
+                <button type="button" class="btn velora-btn-dark flex-grow-1" id="qv-add-to-cart" disabled>
+                  Select Size to Add
+                </button>
+              </div>
+              <a href="#" id="qv-full-link" class="velora-text-link small">View Full Product Details &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

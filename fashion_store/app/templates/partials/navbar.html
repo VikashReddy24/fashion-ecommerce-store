@@ -1,0 +1,142 @@
+<header class="velora-header sticky-top">
+  <nav class="navbar navbar-expand-lg velora-navbar">
+    <div class="container-fluid velora-container">
+      <!-- Mobile Menu Toggle -->
+      <button class="btn velora-icon-btn d-lg-none me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#veloraMobileNav" aria-controls="veloraMobileNav" aria-label="Open menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <!-- Brand Wordmark -->
+      <a class="navbar-brand velora-wordmark" href="/">VÉLORA</a>
+
+      <!-- Desktop Primary Links -->
+      <div class="collapse navbar-collapse justify-content-center" id="veloraDesktopNav">
+        <ul class="navbar-nav velora-nav-links gap-lg-4">
+          <li class="nav-item">
+            <a class="nav-link" href="/products?sort=newest">New Arrivals</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/products?gender=men">Men</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/products?gender=women">Women</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/products?category=streetwear">Streetwear</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/products?category=accessories">Accessories</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link velora-sale-link" href="/products?on_sale=true">Sale</a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Right Utility Actions -->
+      <div class="velora-nav-actions d-flex align-items-center gap-3">
+        <!-- Search Toggle -->
+        <button class="btn velora-icon-btn" type="button" id="velora-search-toggle" aria-label="Search products" aria-expanded="false">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+
+        <!-- Account Dropdown -->
+        <div class="dropdown">
+          <button class="btn velora-icon-btn dropdown-toggle no-caret" type="button" id="veloraAccountMenu" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+            <i class="fa-regular fa-user"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end velora-dropdown" aria-labelledby="veloraAccountMenu">
+            {% if current_user %}
+              <li class="dropdown-header small text-uppercase text-muted">
+                {{ current_user.first_name }} {{ current_user.last_name }}
+              </li>
+              <li><a class="dropdown-item" href="/profile">My Profile</a></li>
+              <li><a class="dropdown-item" href="/orders">Order History</a></li>
+              <li><a class="dropdown-item" href="/wishlist">Saved Wishlist</a></li>
+              {% if current_user.role == "admin" %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item fw-medium" href="/admin">Admin Dashboard</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li><button type="button" class="dropdown-item text-danger" id="velora-logout-btn">Sign Out</button></li>
+            {% else %}
+              <li><a class="dropdown-item" href="/login">Sign In</a></li>
+              <li><a class="dropdown-item" href="/register">Create Account</a></li>
+            {% endif %}
+          </ul>
+        </div>
+
+        <!-- Wishlist Link -->
+        <a href="/wishlist" class="btn velora-icon-btn position-relative" aria-label="Wishlist">
+          <i class="fa-regular fa-heart"></i>
+          <span class="velora-badge d-none" id="nav-wishlist-count">0</span>
+        </a>
+
+        <!-- Shopping Bag Link -->
+        <a href="/cart" class="btn velora-icon-btn position-relative" aria-label="Shopping Bag">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span class="velora-badge d-none" id="nav-cart-count">0</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Expandable Search Bar -->
+  <div class="velora-search-bar d-none" id="velora-search-bar">
+    <div class="container-fluid velora-container py-3">
+      <form action="/products" method="get" class="d-flex align-items-center gap-3" id="velora-header-search-form">
+        <i class="fa-solid fa-magnifying-glass text-muted"></i>
+        <input
+          type="search"
+          name="q"
+          id="velora-header-search-input"
+          class="form-control velora-search-input"
+          placeholder="Search tailored shirts, linen, streetwear, footwear..."
+          autocomplete="off"
+        >
+        <button type="submit" class="btn velora-btn-dark btn-sm px-4">Search</button>
+        <button type="button" class="btn velora-icon-btn" id="velora-search-close" aria-label="Close search">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </form>
+      <div id="velora-live-search-results" class="velora-live-results d-none mt-2"></div>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Offcanvas Navigation Drawer -->
+<div class="offcanvas offcanvas-start velora-offcanvas" tabindex="-1" id="veloraMobileNav" aria-labelledby="veloraMobileNavLabel">
+  <div class="offcanvas-header border-bottom">
+    <span class="velora-wordmark" id="veloraMobileNavLabel">VÉLORA</span>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column justify-content-between">
+    <ul class="list-unstyled velora-mobile-links">
+      <li><a href="/products?sort=newest">New Arrivals</a></li>
+      <li><a href="/products?gender=men">Men</a></li>
+      <li><a href="/products?gender=women">Women</a></li>
+      <li><a href="/products?category=streetwear">Streetwear</a></li>
+      <li><a href="/products?category=accessories">Accessories</a></li>
+      <li><a href="/products?on_sale=true" class="velora-sale-link">Archive Sale</a></li>
+    </ul>
+
+    <div class="border-top pt-3">
+      {% if current_user %}
+        <p class="small text-muted mb-2">Signed in as {{ current_user.first_name }}</p>
+        <div class="d-grid gap-2">
+          <a href="/profile" class="btn velora-btn-outline btn-sm">My Profile</a>
+          <a href="/orders" class="btn velora-btn-outline btn-sm">My Orders</a>
+          {% if current_user.role == "admin" %}
+            <a href="/admin" class="btn velora-btn-dark btn-sm">Admin Dashboard</a>
+          {% endif %}
+          <button type="button" class="btn btn-outline-danger btn-sm js-logout-trigger">Sign Out</button>
+        </div>
+      {% else %}
+        <div class="d-grid gap-2">
+          <a href="/login" class="btn velora-btn-dark btn-sm">Sign In</a>
+          <a href="/register" class="btn velora-btn-outline btn-sm">Create Account</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

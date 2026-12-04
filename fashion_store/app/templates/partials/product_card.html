@@ -1,0 +1,75 @@
+{# Expected variable: product (dict or ORM object with primary_image, colors, variants, etc.) #}
+<article class="velora-product-card" data-product-id="{{ product.id }}">
+  <div class="velora-product-media">
+    <a href="/products/{{ product.slug }}" class="d-block w-100 h-100">
+      <img
+        src="{{ product.primary_image }}"
+        alt="{{ product.name }}"
+        class="velora-product-img"
+        loading="lazy"
+      >
+    </a>
+
+    {% if not product.in_stock %}
+      <span class="velora-tag velora-tag-soldout">Sold Out</span>
+    {% elif product.discount_price and product.discount_price < product.price %}
+      {% set pct_off = (((product.price - product.discount_price) * 100) / product.price) | round(0, 'floor') | int %}
+      <span class="velora-tag velora-tag-sale">Sale &middot; -{{ pct_off }}%</span>
+    {% elif product.is_bestseller %}
+      <span class="velora-tag">Bestseller</span>
+    {% endif %}
+
+    <button
+      type="button"
+      class="velora-wishlist-btn js-wishlist-toggle {% if product.in_wishlist %}active{% endif %}"
+      data-product-id="{{ product.id }}"
+      aria-label="Save to wishlist"
+    >
+      <i class="{% if product.in_wishlist %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+    </button>
+
+    <div class="velora-card-overlay">
+      <button
+        type="button"
+        class="btn velora-btn-light btn-sm w-100 js-quick-view"
+        data-product-id="{{ product.id }}"
+      >
+        Quick View
+      </button>
+    </div>
+  </div>
+
+  <div class="velora-product-info">
+    <div class="d-flex justify-content-between align-items-baseline gap-2">
+      <span class="velora-product-brand">{{ product.brand_name }}</span>
+      {% if product.review_count and product.review_count > 0 %}
+        <span class="velora-product-rating">
+          <i class="fa-solid fa-star"></i> {{ "%.1f"|format(product.rating_avg) }}
+        </span>
+      {% endif %}
+    </div>
+    <h3 class="velora-product-title">
+      <a href="/products/{{ product.slug }}">{{ product.name }}</a>
+    </h3>
+    <div class="velora-product-price">
+      {% if product.discount_price and product.discount_price < product.price %}
+        <span class="fw-medium">{{ format_inr(product.discount_price) }}</span>
+        <span class="velora-price-compare">{{ format_inr(product.price) }}</span>
+      {% else %}
+        <span class="fw-medium">{{ format_inr(product.price) }}</span>
+      {% endif %}
+    </div>
+
+    {% if product.color_swatches %}
+      <div class="velora-swatch-row mt-2">
+        {% for swatch in product.color_swatches[:5] %}
+          <span
+            class="velora-swatch-dot"
+            style="background-color: {{ swatch.color_hex }};"
+            title="{{ swatch.color }}"
+          ></span>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</article>

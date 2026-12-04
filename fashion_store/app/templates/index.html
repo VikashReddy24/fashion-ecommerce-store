@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}VÉLORA — Contemporary Editorial Fashion{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="velora-hero">
+  <img
+    src="/static/images/hero_editorial.jpg"
+    alt="VÉLORA Autumn Winter Editorial"
+    class="velora-hero-img"
+  >
+  <div class="container-fluid velora-container">
+    <div class="velora-hero-content">
+      <p class="velora-eyebrow text-white-50 mb-3">AUTUMN / WINTER ARCHIVE</p>
+      <h1 class="velora-hero-title mb-3">
+        STYLE THAT SPEAKS<br>WITHOUT SAYING A WORD.
+      </h1>
+      <p class="lead text-white-50 mb-4" style="max-width: 480px; font-size: 1rem;">
+        Architectural tailoring, natural European flax, and heavyweight jersey essentials designed for deliberate everyday dressing.
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="/products?gender=men" class="btn velora-btn-light">Shop Men</a>
+        <a href="/products?gender=women" class="btn velora-btn-outline text-white border-white">Shop Women</a>
+        <a href="/products" class="btn velora-btn-outline text-white border-white">Full Catalog</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Visual Category Section (All 6 Departments + New Arrivals) -->
+<section class="velora-section">
+  <div class="container-fluid velora-container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <p class="velora-eyebrow mb-1">Curated Departments</p>
+        <h2 class="velora-serif-title fs-1 mb-0">Shop by Category</h2>
+      </div>
+      <a href="/products" class="velora-text-link">Explore Full Catalog &rarr;</a>
+    </div>
+
+    <div class="row g-3 g-lg-4">
+      {% for cat in categories[:6] %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="/products?category={{ cat.slug }}" class="velora-category-card">
+          <img src="{{ cat.image_url }}" alt="{{ cat.name }}" loading="lazy">
+          <div class="velora-category-label">
+            <span class="d-block velora-eyebrow text-white-50">0{{ loop.index }}</span>
+            <span class="fs-5 velora-serif-title text-white">{{ cat.name }}</span>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="velora-section velora-surface-white">
+  <div class="container-fluid velora-container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <p class="velora-eyebrow mb-1">Seasonal Selection</p>
+        <h2 class="velora-serif-title fs-1 mb-0">Featured Pieces</h2>
+      </div>
+      <a href="/products?sort=newest" class="velora-text-link">View All &rarr;</a>
+    </div>
+
+    <div class="row g-4">
+      {% for product in featured_products %}
+      <div class="col-6 col-lg-3">
+        {% include "partials/product_card.html" %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Editorial Story Section -->
+<section class="velora-section">
+  <div class="container-fluid velora-container">
+    <div class="row g-5 align-items-center">
+      <div class="col-12 col-lg-7">
+        <div class="ratio ratio-4x3 bg-secondary-subtle overflow-hidden">
+          <img
+            src="/static/images/atelier_story.jpg"
+            alt="VÉLORA Atelier Craftsmanship"
+            class="object-fit-cover w-100 h-100"
+            loading="lazy"
+          >
+        </div>
+      </div>
+      <div class="col-12 col-lg-5 ps-lg-5">
+        <p class="velora-eyebrow mb-2">The Atelier Monograph</p>
+        <h2 class="velora-serif-title display-5 mb-3">Measured Proportion. Tactile Longevity.</h2>
+        <p class="text-muted mb-4">
+          Every VÉLORA garment begins with fabric weight and seam architecture. From 280 GSM brushed organic jersey to European flax linen and full-grain leather, our pieces are cut to outlast seasonal noise.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="/about" class="btn velora-btn-dark">Read Our Story</a>
+          <a href="/products?category=outerwear" class="btn velora-btn-outline">Explore Tailoring</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trending / Best Sellers -->
+<section class="velora-section velora-surface-white">
+  <div class="container-fluid velora-container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <p class="velora-eyebrow mb-1">Most Coveted</p>
+        <h2 class="velora-serif-title fs-1 mb-0">Trending &amp; Best Sellers</h2>
+      </div>
+      <a href="/products?bestseller=true&sort=popular" class="velora-text-link">Shop Best Sellers &rarr;</a>
+    </div>
+
+    <div class="row g-4">
+      {% for product in bestseller_products %}
+      <div class="col-6 col-lg-3">
+        {% include "partials/product_card.html" %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- New Arrivals Capsule -->
+{% if new_arrival_products %}
+<section class="velora-section">
+  <div class="container-fluid velora-container">
+    <div class="row g-4 align-items-stretch">
+      <div class="col-12 col-lg-4">
+        <a href="/products?sort=newest" class="velora-category-card h-100">
+          <img src="/static/images/new_arrivals.jpg" alt="New Arrivals Edit" loading="lazy">
+          <div class="velora-category-label">
+            <span class="d-block velora-eyebrow text-white-50">Latest Capsule</span>
+            <span class="fs-2 velora-serif-title text-white d-block mb-2">New Arrivals</span>
+            <span class="small text-white-50 text-uppercase" style="letter-spacing: 0.14em;">Explore Edit &rarr;</span>
+          </div>
+        </a>
+      </div>
+      <div class="col-12 col-lg-8">
+        <div class="row g-4">
+          {% for product in new_arrival_products[:4] %}
+          <div class="col-6 col-md-6 col-xl-3">
+            {% include "partials/product_card.html" %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- House Labels / Brands Directory -->
+{% if brands %}
+<section class="py-5 velora-surface-white border-top border-bottom">
+  <div class="container-fluid velora-container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <p class="velora-eyebrow mb-1">House Labels</p>
+        <h2 class="velora-serif-title fs-2 mb-0">Curated Studios</h2>
+      </div>
+      <a href="/products" class="velora-text-link">View All Brands &rarr;</a>
+    </div>
+    <div class="row g-3">
+      {% for b in brands %}
+      <div class="col-6 col-md-4 col-lg">
+        <a href="/products?brand={{ b.slug }}" class="velora-brand-tile d-block p-3 border text-decoration-none h-100">
+          <div class="velora-serif-title fs-4 text-dark mb-1">{{ b.name }}</div>
+          <div class="small text-muted">{{ b.description }}</div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Seasonal Promotional Campaign -->
+<section class="velora-campaign-band">
+  <div class="container-fluid velora-container py-5">
+    <div class="row align-items-center g-4">
+      <div class="col-12 col-lg-4">
+        <div class="ratio ratio-4x3 overflow-hidden">
+          <img src="/static/images/accessories_campaign.jpg" alt="VÉLORA Leather Goods &amp; Accessories" class="object-fit-cover w-100 h-100" loading="lazy">
+        </div>
+      </div>
+      <div class="col-12 col-lg-5 ps-lg-4">
+        <p class="velora-eyebrow text-white-50 mb-2">Limited Archive Offer</p>
+        <h2 class="velora-serif-title display-6 text-white mb-2">The Transitional Wardrobe Edit — Up to 20% Off Select Pieces</h2>
+        <p class="text-white-50 mb-0">Complimentary express shipping across India on every order above ₹2,499.</p>
+      </div>
+      <div class="col-12 col-lg-3 text-lg-end">
+        <a href="/products?on_sale=true" class="btn velora-btn-light px-4">Shop Archive Sale</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Editorial Newsletter Section -->
+<section class="velora-section">
+  <div class="container-fluid velora-container">
+    <div class="mx-auto text-center" style="max-width: 580px;">
+      <p class="velora-eyebrow mb-2">Newsletter</p>
+      <h2 class="velora-serif-title fs-1 mb-2">Join the VÉLORA Private List</h2>
+      <p class="text-muted mb-4">
+        Be the first to know about new capsule releases, restocks, and private lookbook previews.
+      </p>
+      <form class="js-newsletter-form" novalidate>
+        <div class="input-group">
+          <input type="email" name="email" class="form-control velora-input" placeholder="Your email address" required>
+          <button type="submit" class="btn velora-btn-dark px-4">Subscribe</button>
+        </div>
+        <div class="small mt-2 js-newsletter-feedback"></div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

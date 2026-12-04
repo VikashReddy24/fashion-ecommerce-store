@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Bag — VÉLORA{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container-fluid velora-container">
+    <div class="border-bottom pb-3 mb-4">
+      <p class="velora-eyebrow mb-1">Your Selection</p>
+      <h1 class="velora-serif-title display-5 mb-0">Shopping Bag</h1>
+    </div>
+
+    {% if not current_user %}
+      <div class="bg-white border p-5 text-center">
+        <h3 class="velora-serif-title mb-2">Sign in to view your persisted shopping bag</h3>
+        <p class="text-muted mb-4">Your selected sizes and pieces remain saved across sessions once signed in.</p>
+        <a href="/login?next=/cart" class="btn velora-btn-dark me-2">Sign In</a>
+        <a href="/products" class="btn velora-btn-outline">Continue Browsing</a>
+      </div>
+    {% elif not cart or not cart.items %}
+      <div class="bg-white border p-5 text-center" id="empty-cart-box">
+        <h3 class="velora-serif-title mb-2">Your shopping bag is currently empty</h3>
+        <p class="text-muted mb-4">Explore new arrivals, tailored essentials, and leather goods.</p>
+        <a href="/products" class="btn velora-btn-dark">Explore Collection</a>
+      </div>
+    {% else %}
+      <div class="row g-5" id="cart-content-row">
+        <div class="col-12 col-lg-8">
+          <div class="bg-white border" id="cart-items-list">
+            {% for item in cart.items %}
+              <div class="p-3 p-md-4 border-bottom d-flex gap-3 gap-md-4 align-items-start cart-item-row" data-item-id="{{ item.id }}">
+                <a href="/products/{{ item.product_slug }}" class="flex-shrink-0">
+                  <img src="{{ item.image_url }}" alt="{{ item.product_name }}" style="width: 92px; height: 118px; object-fit: cover;">
+                </a>
+                <div class="flex-grow-1">
+                  <div class="d-flex justify-content-between gap-2">
+                    <div>
+                      <p class="velora-eyebrow mb-1">{{ item.brand_name }}</p>
+                      <h5 class="fs-6 fw-medium mb-1">
+                        <a href="/products/{{ item.product_slug }}" class="text-dark text-decoration-none">{{ item.product_name }}</a>
+                      </h5>
+                      <p class="small text-muted mb-2">
+                        Color: {{ item.color }} &middot; Size: {{ item.size }} &middot; SKU: {{ item.sku }}
+                      </p>
+                    </div>
+                    <div class="text-end">
+                      <div class="fw-medium item-line-total">{{ format_inr(item.line_total) }}</div>
+                      <div class="small text-muted">{{ format_inr(item.unit_price) }} each</div>
+                    </div>
+                  </div>
+
+                  <div class="d-flex justify-content-between align-items-center mt-2">
+                    <div class="input-group input-group-sm" style="width: 110px;">
+                      <button type="button" class="btn btn-outline-secondary rounded-0 js-cart-qty-dec" data-item-id="{{ item.id }}">-</button>
+                      <input type="text" class="form-control text-center rounded-0 js-cart-qty-val" value="{{ item.quantity }}" data-max="{{ item.available_stock }}" readonly aria-label="Item quantity">
+                      <button type="button" class="btn btn-outline-secondary rounded-0 js-cart-qty-inc" data-item-id="{{ item.id }}">+</button>
+                    </div>
+                    <button type="button" class="btn btn-link btn-sm text-muted text-decoration-none js-cart-remove" data-item-id="{{ item.id }}">
+                      <i class="fa-regular fa-trash-can me-1"></i> Remove
+                    </button>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+          <div class="bg-white border p-4">
+            <h5 class="velora-serif-title fs-3 mb-3">Order Summary</h5>
+
+            <div class="small p-2 mb-3 bg-light border" id="cart-shipping-note">
+              {% if cart.amount_to_free_shipping <= 0 %}
+                <span class="text-success fw-medium"><i class="fa-solid fa-check me-1"></i> You qualify for complimentary shipping!</span>
+              {% else %}
+                Add <strong>{{ format_inr(cart.amount_to_free_shipping) }}</strong> more for complimentary shipping.
+              {% endif %}
+            </div>
+
+            <div class="d-flex justify-content-between small mb-2">
+              <span class="text-muted">Subtotal (<span id="sum-count">{{ cart.total_items }}</span> items)</span>
+              <span id="sum-subtotal">{{ format_inr(cart.subtotal) }}</span>
+            </div>
+            <div class="d-flex justify-content-between small mb-2 {% if cart.discount_total <= 0 %}d-none{% endif %}" id="sum-discount-row">
+              <span class="text-success">Catalog Savings</span>
+              <span class="text-success" id="sum-discount">-{{ format_inr(cart.discount_total) }}</span>
+            </div>
+            <div class="d-flex justify-content-between small mb-2">
+              <span class="text-muted">Estimated Shipping</span>
+              <span id="sum-shipping">{{ 'Free' if cart.shipping_fee == 0 else format_inr(cart.shipping_fee) }}</span>
+            </div>
+            <div class="d-flex justify-content-between small mb-3 pb-3 border-bottom">
+              <span class="text-muted">Estimated GST (5%)</span>
+              <span id="sum-tax">{{ format_inr(cart.tax_amount) }}</span>
+            </div>
+            <div class="d-flex justify-content-between fw-semibold fs-5 mb-4">
+              <span>Total</span>
+              <span id="sum-total">{{ format_inr(cart.total_amount) }}</span>
+            </div>
+
+            <a href="/checkout" class="btn velora-btn-dark w-100 mb-2">Proceed to Checkout</a>
+            <a href="/products" class="btn velora-btn-outline w-100">Continue Shopping</a>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/cart_checkout.js"></script>
+{% endblock %}

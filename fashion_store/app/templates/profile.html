@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile — VÉLORA{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container-fluid velora-container">
+    <div class="border-bottom pb-3 mb-4 d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <p class="velora-eyebrow mb-1">Account Management</p>
+        <h1 class="velora-serif-title display-5 mb-0">Welcome, {{ current_user.first_name }}</h1>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="/orders" class="btn velora-btn-outline btn-sm">Order History</a>
+        <a href="/wishlist" class="btn velora-btn-outline btn-sm">Saved Wishlist</a>
+      </div>
+    </div>
+
+    <div class="row g-5">
+      <div class="col-12 col-lg-7">
+        <div class="bg-white border p-4">
+          <h4 class="velora-serif-title fs-3 mb-3">Profile &amp; Shipping Address</h4>
+          <form id="profile-update-form" class="row g-3">
+            <div class="col-6">
+              <label class="velora-field-label d-block mb-1">First Name</label>
+              <input type="text" id="prof-first" class="form-control velora-input" value="{{ current_user.first_name }}" required>
+            </div>
+            <div class="col-6">
+              <label class="velora-field-label d-block mb-1">Last Name</label>
+              <input type="text" id="prof-last" class="form-control velora-input" value="{{ current_user.last_name }}" required>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="velora-field-label d-block mb-1">Email</label>
+              <input type="email" class="form-control velora-input bg-light" value="{{ current_user.email }}" disabled>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="velora-field-label d-block mb-1">Phone</label>
+              <input type="tel" id="prof-phone" class="form-control velora-input" value="{{ current_user.phone or '' }}">
+            </div>
+            <div class="col-12">
+              <label class="velora-field-label d-block mb-1">Shipping Address</label>
+              <input type="text" id="prof-address" class="form-control velora-input" value="{{ current_user.address_line or '' }}">
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="velora-field-label d-block mb-1">City</label>
+              <input type="text" id="prof-city" class="form-control velora-input" value="{{ current_user.city or '' }}">
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="velora-field-label d-block mb-1">State</label>
+              <input type="text" id="prof-state" class="form-control velora-input" value="{{ current_user.state or '' }}">
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="velora-field-label d-block mb-1">Postal Code</label>
+              <input type="text" id="prof-postal" class="form-control velora-input" value="{{ current_user.postal_code or '' }}">
+            </div>
+            <div class="col-6 col-md-6">
+              <label class="velora-field-label d-block mb-1">Country</label>
+              <input type="text" id="prof-country" class="form-control velora-input" value="{{ current_user.country or 'India' }}">
+            </div>
+            <div class="col-12 pt-2">
+              <button type="submit" class="btn velora-btn-dark">Save Profile</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-5">
+        <div class="bg-white border p-4">
+          <h4 class="velora-serif-title fs-3 mb-3">Change Password</h4>
+          <form id="change-password-form" class="d-flex flex-column gap-3">
+            <div>
+              <label class="velora-field-label d-block mb-1">Current Password</label>
+              <input type="password" id="pwd-current" class="form-control velora-input" required>
+            </div>
+            <div>
+              <label class="velora-field-label d-block mb-1">New Password</label>
+              <input type="password" id="pwd-new" class="form-control velora-input" minlength="8" required>
+            </div>
+            <div>
+              <label class="velora-field-label d-block mb-1">Confirm New Password</label>
+              <input type="password" id="pwd-confirm" class="form-control velora-input" minlength="8" required>
+            </div>
+            <button type="submit" class="btn velora-btn-outline mt-1">Update Password</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/auth_profile.js"></script>
+{% endblock %}

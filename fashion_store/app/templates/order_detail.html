@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Order {{ order.order_number }} — VÉLORA{% endblock %}
+
+{% block content %}
+{% set steps = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered'] %}
+{% set current_idx = steps.index(order.status) if order.status in steps else -1 %}
+
+<section class="py-5">
+  <div class="container-fluid velora-container">
+    <div class="border-bottom pb-3 mb-4 d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <p class="velora-eyebrow mb-1">Order Details</p>
+        <h1 class="velora-serif-title fs-1 mb-0">{{ order.order_number }}</h1>
+        <p class="small text-muted mb-0">Placed {{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</p>
+      </div>
+      <a href="/orders" class="btn velora-btn-outline btn-sm">&larr; All Orders</a>
+    </div>
+
+    <!-- Tracking Timeline -->
+    <div class="bg-white border p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="velora-serif-title fs-4 mb-0">Order Progress</h5>
+        <span class="badge {% if order.status == 'Cancelled' %}text-bg-danger{% else %}text-bg-dark{% endif %} rounded-0 px-3 py-2">
+          {{ order.status }}
+        </span>
+      </div>
+
+      {% if order.status == 'Cancelled' %}
+        <div class="alert alert-danger rounded-0 small mb-0">This order has been cancelled.</div>
+      {% else %}
+        <div class="velora-timeline">
+          {% for step in steps %}
+            <div class="velora-timeline-step {% if loop.index0 <= current_idx %}completed{% endif %}">
+              <div class="velora-timeline-dot">
+                {% if loop.index0 <= current_idx %}<i class="fa-solid fa-check"></i>{% else %}{{ loop.index }}{% endif %}
+              </div>
+              <div class="small {% if loop.index0 <= current_idx %}fw-medium text-dark{% else %}text-muted{% endif %}">{{ step }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="row g-4">
+      <div class="col-12 col-lg-8">
+        <div class="bg-white border p-4">
+          <h5 class="velora-serif-title fs-4 mb-3">Ordered Items</h5>
+          {% for item in order.items %}
+            <div class="d-flex gap-3 py-3 border-bottom align-items-center">
+              <img src="{{ item.image_url_snapshot }}" alt="{{ item.product_name_snapshot }}" style="width: 68px; height: 86px; object-fit: cover;">
+              <div class="flex-grow-1">
+                <div class="velora-eyebrow">{{ item.brand_name_snapshot }}</div>
+                <div class="fw-medium">{{ item.product_name_snapshot }}</div>
+                <div class="small text-muted">Size: {{ item.size_snapshot }} &middot; Color: {{ item.color_snapshot }} &middot; SKU: {{ item.sku_snapshot }}</div>
+              </div>
+              <div class="text-end">
+                <div class="fw-medium">{{ format_inr(item.line_total) }}</div>
+                <div class="small text-muted">{{ item.quantity }} &times; {{ format_inr(item.unit_price) }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="bg-white border p-4 mb-4">
+          <h5 class="velora-serif-title fs-4 mb-3">Shipping &amp; Payment</h5>
+          <p class="small mb-1 fw-medium">{{ order.shipping_full_name }}</p>
+          <p class="small text-muted mb-1">{{ order.shipping_address }}</p>
+          <p class="small text-muted mb-1">{{ order.shipping_city }}, {{ order.shipping_state }} {{ order.shipping_postal_code }}</p>
+          <p class="small text-muted mb-3">{{ order.shipping_country }} &middot; {{ order.shipping_phone }}</p>
+          <div class="border-top pt-3 small">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted">Payment Method</span>
+              <span>{{ 'Cash on Delivery' if order.payment_method == 'cod' else 'Online Payment (Demo)' }}</span>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Payment Status</span>
+              <span class="fw-medium">{{ order.payment_status }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border p-4">
+          <h5 class="velora-serif-title fs-4 mb-3">Totals</h5>
+          <div class="d-flex justify-content-between small mb-2"><span class="text-muted">Subtotal</span><span>{{ format_inr(order.subtotal) }}</span></div>
+          {% if order.discount_amount and order.discount_amount > 0 %}
+            <div class="d-flex justify-content-between small mb-2"><span class="text-success">Catalog Savings</span><span class="text-success">-{{ format_inr(order.discount_amount) }}</span></div>
+          {% endif %}
+          <div class="d-flex justify-content-between small mb-2"><span class="text-muted">Shipping</span><span>{{ 'Free' if order.shipping_fee == 0 else format_inr(order.shipping_fee) }}</span></div>
+          <div class="d-flex justify-content-between small mb-3 pb-3 border-bottom"><span class="text-muted">GST (5%)</span><span>{{ format_inr(order.tax_amount) }}</span></div>
+          <div class="d-flex justify-content-between fw-semibold fs-5"><span>Total Paid</span><span>{{ format_inr(order.total_amount) }}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

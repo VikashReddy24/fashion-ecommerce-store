@@ -1,0 +1,96 @@
+:root {
+  --admin-bg: #F3F4F6;
+  --admin-sidebar: #111827;
+  --admin-sidebar-hover: #1F2937;
+  --admin-surface: #FFFFFF;
+  --admin-border: #E5E7EB;
+  --admin-text: #111827;
+  --admin-muted: #6B7280;
+  --admin-accent: #70745B;
+}
+
+body.velora-admin-body {
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.9rem;
+  overflow-x: hidden;
+}
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.admin-sidebar {
+  width: 250px;
+  background-color: var(--admin-sidebar);
+  color: #F9FAFB;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-brand {
+  padding: 1.35rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  font-size: 1rem;
+}
+
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  color: #D1D5DB;
+  text-decoration: none;
+  font-size: 0.875rem;
+  border-left: 3px solid transparent;
+}
+
+.admin-nav-link:hover,
+.admin-nav-link.active {
+  background-color: var(--admin-sidebar-hover);
+  color: #FFFFFF;
+  border-left-color: var(--admin-accent);
+}
+
+.admin-main {
+  flex-grow: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-topbar {
+  background-color: var(--admin-surface);
+  border-bottom: 1px solid var(--admin-border);
+  padding: 0.9rem 1.5rem;
+}
+
+.admin-card {
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+}
+
+.admin-kpi-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--admin-muted);
+}
+
+.admin-kpi-value {
+  font-size: 1.65rem;
+  font-weight: 600;
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 991.98px) {
+  .admin-sidebar {
+    display: none;
+  }
+}

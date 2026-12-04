@@ -1,0 +1,167 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Products &amp; Variants — VÉLORA Admin{% endblock %}
+{% block page_heading %}Products &amp; Inventory Management{% endblock %}
+
+{% block content %}
+<div id="admin-products-root">
+  <div class="admin-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <form id="admin-prod-search-form" class="d-flex gap-2 flex-grow-1" style="max-width: 380px;">
+      <input type="search" id="admin-prod-search" class="form-control form-control-sm" placeholder="Search products...">
+      <button type="submit" id="admin-prod-search-btn" class="btn btn-outline-dark btn-sm">Search</button>
+    </form>
+    <button type="button" class="btn btn-dark btn-sm" id="btn-open-new-product">
+      <i class="fa-solid fa-plus me-1"></i> Add Product
+    </button>
+  </div>
+
+  <div class="admin-card p-3">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Product</th>
+            <th>Category / Brand</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="admin-products-tbody">
+          <tr><td colspan="6" class="text-muted small py-3">Loading catalog...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Product Create / Edit Modal -->
+<div class="modal fade" id="adminProductModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="adminProductModalTitle">Add Product</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="admin-product-form">
+        <input type="hidden" id="ap-id">
+        <div class="modal-body row g-3">
+          <div class="col-md-8">
+            <label class="form-label small fw-medium">Product Name *</label>
+            <input type="text" id="ap-name" class="form-control" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-medium">Gender *</label>
+            <select id="ap-gender" class="form-select" required>
+              <option value="men">Men</option>
+              <option value="women">Women</option>
+              <option value="unisex">Unisex</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Category *</label>
+            <select id="ap-category" class="form-select" required>
+              {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Brand *</label>
+            <select id="ap-brand" class="form-select" required>
+              {% for b in brands %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-medium">Price (INR) *</label>
+            <input type="number" step="0.01" min="1" id="ap-price" class="form-control" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-medium">Discount Price (optional)</label>
+            <input type="number" step="0.01" min="0" id="ap-discount" class="form-control">
+          </div>
+          <div class="col-md-4 d-flex align-items-end gap-3">
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="ap-featured">
+              <label class="form-check-label small" for="ap-featured">Featured</label>
+            </div>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="ap-bestseller">
+              <label class="form-check-label small" for="ap-bestseller">Bestseller</label>
+            </div>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="ap-active" checked>
+              <label class="form-check-label small" for="ap-active">Active</label>
+            </div>
+          </div>
+          <div class="col-12" id="ap-image-group">
+            <label class="form-label small fw-medium">Primary Image URL or Path</label>
+            <input type="text" id="ap-image-url" class="form-control" placeholder="https://... or /static/images/products/...">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-medium">Description *</label>
+            <textarea id="ap-description" class="form-control" rows="3" minlength="10" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-dark btn-sm">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Variants & Images Manager Modal -->
+<div class="modal fade" id="adminVariantsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="av-modal-title">Manage Variants &amp; Images</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="av-product-id">
+        <div class="row g-4">
+          <!-- Variants -->
+          <div class="col-lg-7">
+            <h6 class="fw-semibold mb-2">Product Variants (Size / Color / Stock)</h6>
+            <form id="admin-add-variant-form" class="row g-2 mb-3 bg-light p-2 border">
+              <div class="col-2"><input type="text" id="av-size" class="form-control form-control-sm" placeholder="Size (M)" required></div>
+              <div class="col-3"><input type="text" id="av-color" class="form-control form-control-sm" placeholder="Color" required></div>
+              <div class="col-2"><input type="color" id="av-hex" class="form-control form-control-sm form-control-color w-100" value="#171717" title="Hex color"></div>
+              <div class="col-2"><input type="number" id="av-stock" class="form-control form-control-sm" placeholder="Stock" min="0" value="10" required></div>
+              <div class="col-3 d-flex gap-1">
+                <input type="text" id="av-sku" class="form-control form-control-sm" placeholder="SKU" required>
+                <button type="submit" class="btn btn-dark btn-sm">Add</button>
+              </div>
+            </form>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle">
+                <thead><tr><th>Size</th><th>Color</th><th>SKU</th><th>Stock</th><th></th></tr></thead>
+                <tbody id="av-variants-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Images -->
+          <div class="col-lg-5 border-start">
+            <h6 class="fw-semibold mb-2">Product Images</h6>
+            <form id="admin-add-image-form" class="row g-2 mb-3 bg-light p-2 border">
+              <div class="col-12"><input type="text" id="ai-url" class="form-control form-control-sm" placeholder="Image URL or /static/... path" required></div>
+              <div class="col-5"><input type="text" id="ai-color" class="form-control form-control-sm" placeholder="Color tag (opt.)"></div>
+              <div class="col-4 d-flex align-items-center">
+                <div class="form-check mb-0">
+                  <input type="checkbox" class="form-check-input" id="ai-primary">
+                  <label class="form-check-label small" for="ai-primary">Primary</label>
+                </div>
+              </div>
+              <div class="col-3"><button type="submit" class="btn btn-dark btn-sm w-100">Add</button></div>
+            </form>
+            <div id="av-images-list" class="d-flex flex-column gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

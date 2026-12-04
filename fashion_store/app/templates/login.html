@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In — VÉLORA{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container-fluid velora-container">
+    <div class="mx-auto bg-white border p-4 p-md-5" style="max-width: 460px;">
+      <p class="velora-eyebrow mb-1">Client Account</p>
+      <h1 class="velora-serif-title fs-1 mb-3">Sign In</h1>
+      <p class="small text-muted mb-4">Access your saved bag, wishlist, and order tracking.</p>
+
+      <div id="login-error" class="alert alert-danger rounded-0 small d-none"></div>
+
+      <form id="login-form" data-next="{{ next_url or '/' }}" class="d-flex flex-column gap-3">
+        <div>
+          <label class="velora-field-label d-block mb-1">Email Address</label>
+          <input type="email" id="login-email" class="form-control velora-input" required autocomplete="email">
+        </div>
+        <div>
+          <label class="velora-field-label d-block mb-1">Password</label>
+          <input type="password" id="login-password" class="form-control velora-input" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn velora-btn-dark mt-2">Sign In</button>
+      </form>
+
+      <div class="border-top mt-4 pt-3 text-center small">
+        New to VÉLORA? <a href="/register{% if next_url and next_url != '/' %}?next={{ next_url|urlencode }}{% endif %}" class="velora-text-link fw-medium">Create an account</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/auth_profile.js"></script>
+{% endblock %}

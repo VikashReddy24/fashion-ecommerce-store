@@ -1,0 +1,84 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Overview — VÉLORA Admin{% endblock %}
+{% block page_heading %}Executive Overview{% endblock %}
+
+{% block content %}
+<div id="admin-dashboard-root">
+  <!-- KPI Grid -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+      <div class="admin-card p-3">
+        <div class="admin-kpi-label">Total Revenue</div>
+        <div class="admin-kpi-value" id="kpi-revenue">—</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="admin-card p-3">
+        <div class="admin-kpi-label">Total Orders</div>
+        <div class="admin-kpi-value" id="kpi-orders">—</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="admin-card p-3">
+        <div class="admin-kpi-label">Pending Orders</div>
+        <div class="admin-kpi-value text-warning" id="kpi-pending">—</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="admin-card p-3">
+        <div class="admin-kpi-label">Products</div>
+        <div class="admin-kpi-value" id="kpi-products">—</div>
+      </div>
+    </div>
+    <div class="col-12 col-xl-3">
+      <div class="admin-card p-3">
+        <div class="admin-kpi-label">Registered Customers</div>
+        <div class="admin-kpi-value" id="kpi-customers">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Low Stock Alerts -->
+    <div class="col-12 col-lg-6">
+      <div class="admin-card p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="mb-0 fw-semibold">Low-Stock Variants (&le; 5 units)</h6>
+          <a href="/admin/products" class="small text-decoration-none">Manage Stock &rarr;</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>Product</th><th>Variant</th><th>SKU</th><th class="text-end">Stock</th></tr>
+            </thead>
+            <tbody id="dashboard-low-stock-body">
+              <tr><td colspan="4" class="text-muted small py-3">Loading inventory data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="col-12 col-lg-6">
+      <div class="admin-card p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="mb-0 fw-semibold">Recent Orders</h6>
+          <a href="/admin/orders" class="small text-decoration-none">All Orders &rarr;</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>Order #</th><th>Customer</th><th>Status</th><th class="text-end">Total</th></tr>
+            </thead>
+            <tbody id="dashboard-recent-orders-body">
+              <tr><td colspan="4" class="text-muted small py-3">Loading orders...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

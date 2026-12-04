@@ -1,0 +1,6 @@
+{
+  "name": "VÉLORA",
+  "description": "Contemporary editorial fashion e-commerce platform with variant inventory, rule-based size recommendation, checkout, order tracking, and admin console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

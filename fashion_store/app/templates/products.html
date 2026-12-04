@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block title %}Collection — VÉLORA{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container-fluid velora-container">
+    <!-- Page Header -->
+    <div class="border-bottom pb-4 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+      <div>
+        <p class="velora-eyebrow mb-1">VÉLORA Catalog</p>
+        <h1 class="velora-serif-title display-5 mb-0">
+          {% if filters.q %}
+            Search: "{{ filters.q }}"
+          {% elif filters.on_sale %}
+            Archive Sale
+          {% elif filters.bestseller %}
+            Best Sellers
+          {% elif filters.gender == "men" %}
+            Men's Collection
+          {% elif filters.gender == "women" %}
+            Women's Collection
+          {% else %}
+            All Ready-to-Wear &amp; Objects
+          {% endif %}
+        </h1>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <span class="small text-muted">{{ pagination.total }} piece{{ '' if pagination.total == 1 else 's' }}</span>
+        <button class="btn velora-btn-outline btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#catalogFilterDrawer">
+          <i class="fa-solid fa-sliders me-1"></i> Filters
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-4 g-lg-5">
+      <!-- Desktop Filter Sidebar -->
+      <aside class="col-lg-3 d-none d-lg-block">
+        <form id="desktop-filter-form" action="/products" method="get" class="d-flex flex-column gap-4">
+          {% if filters.q %}
+            <input type="hidden" name="q" value="{{ filters.q }}">
+          {% endif %}
+          {% if filters.sort %}
+            <input type="hidden" name="sort" value="{{ filters.sort }}">
+          {% endif %}
+          {% if filters.bestseller is false %}
+            <input type="hidden" name="bestseller" value="false">
+          {% endif %}
+
+          <div>
+            <label class="velora-field-label d-block mb-2">Department / Gender</label>
+            <select name="gender" class="form-select velora-select js-auto-submit">
+              <option value="">All Genders</option>
+              <option value="men" {% if filters.gender == 'men' %}selected{% endif %}>Men</option>
+              <option value="women" {% if filters.gender == 'women' %}selected{% endif %}>Women</option>
+              <option value="unisex" {% if filters.gender == 'unisex' %}selected{% endif %}>Unisex</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="velora-field-label d-block mb-2">Category</label>
+            <select name="category" class="form-select velora-select js-auto-submit">
+              <option value="">All Categories</option>
+              {% for cat in categories %}
+                <option value="{{ cat.slug }}" {% if filters.category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="velora-field-label d-block mb-2">Brand</label>
+            <select name="brand" class="form-select velora-select js-auto-submit">
+              <option value="">All Brands</option>
+              {% for b in brands %}
+                <option value="{{ b.slug }}" {% if filters.brand == b.slug %}selected{% endif %}>{{ b.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="velora-field-label d-block mb-2">Size</label>
+            <select name="size" class="form-select velora-select js-auto-submit">
+              <option value="">All Sizes</option>
+              {% for s in sizes %}
+                <option value="{{ s }}" {% if filters.size == s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="velora-field-label d-block mb-2">Color</label>
+            <select name="color" class="form-select velora-select js-auto-submit">
+              <option value="">All Colors</option>
+              {% for c in colors %}
+                <option value="{{ c.color }}" {% if filters.color|lower == c.color|lower %}selected{% endif %}>{{ c.color }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="velora-field-label d-block mb-2">Price Range (INR)</label>
+            <div class="row g-2">
+              <div class="col-6">
+                <input type="number" name="min_price" class="form-control velora-input" placeholder="Min ₹" min="0" value="{{ filters.min_price }}">
+              </div>
+              <div class="col-6">
+                <input type="number" name="max_price" class="form-control velora-input" placeholder="Max ₹" min="0" value="{{ filters.max_price }}">
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="velora-field-label d-block mb-2">Minimum Rating</label>
+            <select name="min_rating" class="form-select velora-select js-auto-submit">
+              <option value="">Any Rating</option>
+              <option value="4" {% if filters.min_rating == '4' %}selected{% endif %}>4.0 ★ &amp; above</option>
+              <option value="3" {% if filters.min_rating == '3' %}selected{% endif %}>3.0 ★ &amp; above</option>
+            </select>
+          </div>
+
+          <div class="d-flex flex-column gap-2">
+            <div class="form-check">
+              <input class="form-check-input js-auto-submit" type="checkbox" name="in_stock_only" value="true" id="f-instock" {% if filters.in_stock_only %}checked{% endif %}>
+              <label class="form-check-label small" for="f-instock">In Stock Only</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input js-auto-submit" type="checkbox" name="on_sale" value="true" id="f-onsale" {% if filters.on_sale %}checked{% endif %}>
+              <label class="form-check-label small" for="f-onsale">On Sale</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input js-auto-submit" type="checkbox" name="bestseller" value="true" id="f-bestseller" {% if filters.bestseller %}checked{% endif %}>
+              <label class="form-check-label small" for="f-bestseller">Bestsellers Only</label>
+            </div>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn velora-btn-dark btn-sm">Apply Filters</button>
+            <a href="/products" class="btn velora-btn-outline btn-sm">Reset All</a>
+          </div>
+        </form>
+      </aside>
+
+      <!-- Main Product Grid -->
+      <div class="col-12 col-lg-9">
+        <!-- Search & Sort Toolbar -->
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
+          <form id="catalog-inline-search-form" action="/products" method="get" class="d-flex gap-2 flex-grow-1" style="max-width: 440px;">
+            {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}
+            {% if filters.gender %}<input type="hidden" name="gender" value="{{ filters.gender }}">{% endif %}
+            {% if filters.brand %}<input type="hidden" name="brand" value="{{ filters.brand }}">{% endif %}
+            {% if filters.size %}<input type="hidden" name="size" value="{{ filters.size }}">{% endif %}
+            {% if filters.color %}<input type="hidden" name="color" value="{{ filters.color }}">{% endif %}
+            {% if filters.min_price %}<input type="hidden" name="min_price" value="{{ filters.min_price }}">{% endif %}
+            {% if filters.max_price %}<input type="hidden" name="max_price" value="{{ filters.max_price }}">{% endif %}
+            {% if filters.min_rating %}<input type="hidden" name="min_rating" value="{{ filters.min_rating }}">{% endif %}
+            {% if filters.in_stock_only %}<input type="hidden" name="in_stock_only" value="true">{% endif %}
+            {% if filters.on_sale %}<input type="hidden" name="on_sale" value="true">{% endif %}
+            {% if filters.bestseller is not none %}<input type="hidden" name="bestseller" value="{{ 'true' if filters.bestseller else 'false' }}">{% endif %}
+            {% if filters.sort %}<input type="hidden" name="sort" value="{{ filters.sort }}">{% endif %}
+            <input type="search" name="q" class="form-control velora-input" placeholder="Search products, brands, categories..." value="{{ filters.q }}">
+            <button type="submit" class="btn velora-btn-dark btn-sm px-3">Go</button>
+          </form>
+
+          <div class="d-flex align-items-center gap-2">
+            <label for="catalog-sort-select" class="small text-muted text-nowrap">Sort by</label>
+            <select id="catalog-sort-select" class="form-select velora-select" style="min-width: 190px;">
+              <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest</option>
+              <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+              <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+              <option value="popular" {% if filters.sort == 'popular' %}selected{% endif %}>Popularity</option>
+              <option value="rating" {% if filters.sort == 'rating' %}selected{% endif %}>Best Rated</option>
+            </select>
+          </div>
+        </div>
+
+        {% set has_active_filters = filters.q or filters.category or filters.gender or filters.brand or filters.size or filters.color or filters.min_price or filters.max_price or filters.min_rating or filters.in_stock_only or filters.on_sale or filters.bestseller %}
+        {% if has_active_filters %}
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-4 pb-3 border-bottom small">
+            <span class="velora-eyebrow me-1">Active:</span>
+            {% if filters.q %}<span class="velora-filter-chip">Search: {{ filters.q }}</span>{% endif %}
+            {% if filters.gender %}<span class="velora-filter-chip">Department: {{ filters.gender|capitalize }}</span>{% endif %}
+            {% if filters.category %}<span class="velora-filter-chip">Category: {{ filters.category }}</span>{% endif %}
+            {% if filters.brand %}<span class="velora-filter-chip">Brand: {{ filters.brand }}</span>{% endif %}
+            {% if filters.size %}<span class="velora-filter-chip">Size: {{ filters.size }}</span>{% endif %}
+            {% if filters.color %}<span class="velora-filter-chip">Color: {{ filters.color }}</span>{% endif %}
+            {% if filters.min_price %}<span class="velora-filter-chip">Min ₹{{ filters.min_price }}</span>{% endif %}
+            {% if filters.max_price %}<span class="velora-filter-chip">Max ₹{{ filters.max_price }}</span>{% endif %}
+            {% if filters.min_rating %}<span class="velora-filter-chip">{{ filters.min_rating }}★+</span>{% endif %}
+            {% if filters.in_stock_only %}<span class="velora-filter-chip">In Stock</span>{% endif %}
+            {% if filters.on_sale %}<span class="velora-filter-chip">On Sale</span>{% endif %}
+            {% if filters.bestseller %}<span class="velora-filter-chip">Bestseller</span>{% endif %}
+            <a href="/products" class="velora-text-link ms-auto small">Clear all</a>
+          </div>
+        {% endif %}
+
+        {% if products %}
+          <div class="row g-4">
+            {% for product in products %}
+              <div class="col-6 col-md-4">
+                {% include "partials/product_card.html" %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <!-- Pagination -->
+          {% if pagination.total_pages > 1 %}
+          {% set filter_qs %}{% if filters.q %}&q={{ filters.q|urlencode }}{% endif %}{% if filters.category %}&category={{ filters.category|urlencode }}{% endif %}{% if filters.gender %}&gender={{ filters.gender|urlencode }}{% endif %}{% if filters.brand %}&brand={{ filters.brand|urlencode }}{% endif %}{% if filters.size %}&size={{ filters.size|urlencode }}{% endif %}{% if filters.color %}&color={{ filters.color|urlencode }}{% endif %}{% if filters.min_price %}&min_price={{ filters.min_price }}{% endif %}{% if filters.max_price %}&max_price={{ filters.max_price }}{% endif %}{% if filters.min_rating %}&min_rating={{ filters.min_rating }}{% endif %}{% if filters.in_stock_only %}&in_stock_only=true{% endif %}{% if filters.on_sale %}&on_sale=true{% endif %}{% if filters.bestseller is not none %}&bestseller={{ 'true' if filters.bestseller else 'false' }}{% endif %}{% if filters.sort %}&sort={{ filters.sort|urlencode }}{% endif %}{% endset %}
+          <nav class="mt-5 d-flex justify-content-center" aria-label="Catalog pagination">
+            <ul class="pagination gap-1">
+              {% if pagination.page > 1 %}
+                <li class="page-item">
+                  <a class="page-link rounded-0 text-dark" href="?page={{ pagination.page - 1 }}{{ filter_qs }}" aria-label="Previous page">&lsaquo;</a>
+                </li>
+              {% endif %}
+              {% for p in range(1, pagination.total_pages + 1) %}
+                <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                  <a
+                    class="page-link rounded-0 {% if p == pagination.page %}bg-dark border-dark text-white{% else %}text-dark{% endif %}"
+                    href="?page={{ p }}{{ filter_qs }}"
+                  >{{ p }}</a>
+                </li>
+              {% endfor %}
+              {% if pagination.page < pagination.total_pages %}
+                <li class="page-item">
+                  <a class="page-link rounded-0 text-dark" href="?page={{ pagination.page + 1 }}{{ filter_qs }}" aria-label="Next page">&rsaquo;</a>
+                </li>
+              {% endif %}
+            </ul>
+          </nav>
+          {% endif %}
+        {% else %}
+          <div class="bg-white border p-5 text-center">
+            <h3 class="velora-serif-title mb-2">No pieces match your selection</h3>
+            <p class="text-muted mb-4">Try broadening your price range, clearing size/color filters, or browsing the full collection.</p>
+            <a href="/products" class="btn velora-btn-dark">Clear Filters</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Mobile Filter Offcanvas -->
+<div class="offcanvas offcanvas-start velora-offcanvas" tabindex="-1" id="catalogFilterDrawer" aria-labelledby="catalogFilterDrawerLabel">
+  <div class="offcanvas-header border-bottom">
+    <h5 class="velora-serif-title mb-0" id="catalogFilterDrawerLabel">Refine Collection</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <form id="mobile-filter-form" action="/products" method="get" class="d-flex flex-column gap-3">
+      {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
+      {% if filters.sort %}<input type="hidden" name="sort" value="{{ filters.sort }}">{% endif %}
+      {% if filters.bestseller is false %}<input type="hidden" name="bestseller" value="false">{% endif %}
+      <div>
+        <label class="velora-field-label d-block mb-1">Gender</label>
+        <select name="gender" class="form-select velora-select">
+          <option value="">All Genders</option>
+          <option value="men" {% if filters.gender == 'men' %}selected{% endif %}>Men</option>
+          <option value="women" {% if filters.gender == 'women' %}selected{% endif %}>Women</option>
+          <option value="unisex" {% if filters.gender == 'unisex' %}selected{% endif %}>Unisex</option>
+        </select>
+      </div>
+      <div>
+        <label class="velora-field-label d-block mb-1">Category</label>
+        <select name="category" class="form-select velora-select">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if filters.category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="velora-field-label d-block mb-1">Brand</label>
+        <select name="brand" class="form-select velora-select">
+          <option value="">All Brands</option>
+          {% for b in brands %}
+            <option value="{{ b.slug }}" {% if filters.brand == b.slug %}selected{% endif %}>{{ b.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="velora-field-label d-block mb-1">Size</label>
+        <select name="size" class="form-select velora-select">
+          <option value="">All Sizes</option>
+          {% for s in sizes %}
+            <option value="{{ s }}" {% if filters.size == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="velora-field-label d-block mb-1">Color</label>
+        <select name="color" class="form-select velora-select">
+          <option value="">All Colors</option>
+          {% for c in colors %}
+            <option value="{{ c.color }}" {% if filters.color|lower == c.color|lower %}selected{% endif %}>{{ c.color }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="row g-2">
+        <div class="col-6"><input type="number" name="min_price" class="form-control velora-input" placeholder="Min ₹" min="0" value="{{ filters.min_price }}"></div>
+        <div class="col-6"><input type="number" name="max_price" class="form-control velora-input" placeholder="Max ₹" min="0" value="{{ filters.max_price }}"></div>
+      </div>
+      <div>
+        <label class="velora-field-label d-block mb-1">Minimum Rating</label>
+        <select name="min_rating" class="form-select velora-select">
+          <option value="">Any Rating</option>
+          <option value="4" {% if filters.min_rating == '4' %}selected{% endif %}>4.0 ★ &amp; above</option>
+          <option value="3" {% if filters.min_rating == '3' %}selected{% endif %}>3.0 ★ &amp; above</option>
+        </select>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="in_stock_only" value="true" id="mf-instock" {% if filters.in_stock_only %}checked{% endif %}>
+        <label class="form-check-label small" for="mf-instock">In Stock Only</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="on_sale" value="true" id="mf-onsale" {% if filters.on_sale %}checked{% endif %}>
+        <label class="form-check-label small" for="mf-onsale">On Sale</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="bestseller" value="true" id="mf-bestseller" {% if filters.bestseller %}checked{% endif %}>
+        <label class="form-check-label small" for="mf-bestseller">Bestsellers Only</label>
+      </div>
+      <button type="submit" class="btn velora-btn-dark">Apply Filters</button>
+      <a href="/products" class="btn velora-btn-outline">Reset</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/catalog.js"></script>
+{% endblock %}

@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} — VÉLORA{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5" id="product-detail-root" data-product-id="{{ product.id }}" data-category-slug="{{ product.category_slug }}">
+  <div class="container-fluid velora-container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="/" class="text-muted text-decoration-none">Home</a></li>
+        <li class="breadcrumb-item"><a href="/products?category={{ product.category_slug }}" class="text-muted text-decoration-none">{{ product.category_name }}</a></li>
+        <li class="breadcrumb-item active text-dark" aria-current="page">{{ product.name }}</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4 g-lg-5">
+      <!-- Image Gallery -->
+      <div class="col-12 col-lg-7">
+        <div class="row g-3">
+          <div class="col-12 col-md-2 order-2 order-md-1">
+            <div class="d-flex flex-md-column gap-2 overflow-auto" id="pd-thumbnails">
+              {% for img in product.images %}
+                <button
+                  type="button"
+                  class="btn p-0 border {% if loop.first %}border-dark{% endif %} bg-white js-pd-thumb"
+                  data-image-url="{{ img.image_url }}"
+                  style="width: 72px; height: 92px; flex-shrink: 0;"
+                >
+                  <img src="{{ img.image_url }}" alt="{{ img.alt_text or product.name }}" class="w-100 h-100 object-fit-cover">
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="col-12 col-md-10 order-1 order-md-2">
+            <div class="bg-white border ratio ratio-3x4 overflow-hidden">
+              <img id="pd-main-image" src="{{ product.primary_image }}" alt="{{ product.name }}" class="w-100 h-100 object-fit-cover">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Configuration & Purchase Column -->
+      <div class="col-12 col-lg-5">
+        <p class="velora-eyebrow mb-1">{{ product.brand_name }}</p>
+        <h1 class="velora-serif-title display-6 mb-2">{{ product.name }}</h1>
+
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div>
+            {% if product.discount_price and product.discount_price < product.price %}
+              <span class="fs-4 fw-medium">{{ format_inr(product.discount_price) }}</span>
+              <span class="velora-price-compare fs-6">{{ format_inr(product.price) }}</span>
+            {% else %}
+              <span class="fs-4 fw-medium">{{ format_inr(product.price) }}</span>
+            {% endif %}
+          </div>
+          {% if product.review_count > 0 %}
+            <a href="#reviews-section" class="small text-dark text-decoration-none">
+              <i class="fa-solid fa-star text-warning"></i>
+              {{ "%.1f"|format(product.rating_avg) }} ({{ product.review_count }} review{{ '' if product.review_count == 1 else 's' }})
+            </a>
+          {% endif %}
+        </div>
+
+        <p class="text-muted mb-4">{{ product.description }}</p>
+
+        <!-- Color Selector -->
+        <div class="mb-4">
+          <label class="velora-field-label d-block mb-2">
+            Color: <span id="pd-color-label" class="text-dark fw-medium">—</span>
+          </label>
+          <div class="d-flex flex-wrap gap-2" id="pd-colors"></div>
+        </div>
+
+        <!-- Size Selector + Recommender Trigger -->
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <label class="velora-field-label mb-0">Select Size <span class="text-danger">*</span></label>
+            <div class="d-flex gap-3">
+              <button type="button" class="btn btn-link p-0 velora-text-link small" data-bs-toggle="modal" data-bs-target="#sizeRecommenderModal">
+                <i class="fa-solid fa-ruler-combined me-1"></i> Find My Size
+              </button>
+              <button type="button" class="btn btn-link p-0 velora-text-link small" data-bs-toggle="modal" data-bs-target="#sizeGuideModal">
+                Size Guide
+              </button>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-2" id="pd-sizes"></div>
+        </div>
+
+        <div class="small mb-4" id="pd-stock-info">Please select a size to verify stock availability.</div>
+
+        <!-- Quantity + Purchase Buttons -->
+        <div class="d-flex gap-2 mb-3">
+          <div class="input-group" style="width: 120px;">
+            <button type="button" class="btn btn-outline-secondary rounded-0" id="pd-qty-dec">-</button>
+            <input type="number" id="pd-qty" class="form-control velora-input text-center" value="1" min="1" max="10" aria-label="Quantity">
+            <button type="button" class="btn btn-outline-secondary rounded-0" id="pd-qty-inc">+</button>
+          </div>
+          <button type="button" class="btn velora-btn-dark flex-grow-1" id="pd-add-to-cart" disabled>
+            Select a Size
+          </button>
+        </div>
+
+        <div class="d-flex gap-2 mb-4">
+          <button type="button" class="btn velora-btn-outline flex-grow-1" id="pd-buy-now" disabled>
+            Buy Now
+          </button>
+          <button
+            type="button"
+            class="btn velora-btn-outline js-wishlist-toggle {% if product.in_wishlist %}active{% endif %}"
+            data-product-id="{{ product.id }}"
+            aria-label="Toggle wishlist"
+          >
+            <i class="{% if product.in_wishlist %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+          </button>
+        </div>
+
+        <!-- Shipping & Returns Accordion -->
+        <div class="accordion accordion-flush border-top border-bottom" id="pdInfoAccordion">
+          <div class="accordion-item bg-transparent">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed bg-transparent px-0 shadow-none small text-uppercase fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#pdShipping">
+                Shipping Information
+              </button>
+            </h2>
+            <div id="pdShipping" class="accordion-collapse collapse" data-bs-parent="#pdInfoAccordion">
+              <div class="accordion-body px-0 pt-0 small text-muted">
+                Complimentary tracked shipping on orders above ₹2,499 (₹149 standard fee below ₹2,499). Dispatched within 24–48 business hours.
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item bg-transparent">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed bg-transparent px-0 shadow-none small text-uppercase fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#pdReturns">
+                Returns &amp; Exchanges
+              </button>
+            </h2>
+            <div id="pdReturns" class="accordion-collapse collapse" data-bs-parent="#pdInfoAccordion">
+              <div class="accordion-body px-0 pt-0 small text-muted">
+                Unworn garments with original tags intact may be returned or exchanged within 14 days of delivery.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div id="reviews-section" class="mt-5 pt-5 border-top">
+      <div class="row g-5">
+        <div class="col-12 col-lg-5">
+          <p class="velora-eyebrow mb-1">Client Feedback</p>
+          <h2 class="velora-serif-title fs-2 mb-3">Reviews ({{ product.review_count }})</h2>
+
+          {% if current_user %}
+            <form id="pd-review-form" class="bg-white border p-4">
+              <h6 class="text-uppercase small fw-semibold mb-3">Write or Update Your Review</h6>
+              <div class="mb-3">
+                <label class="velora-field-label d-block mb-1">Rating</label>
+                <select id="review-rating" class="form-select velora-select" required>
+                  <option value="5">5 — Exceptional</option>
+                  <option value="4">4 — Very Good</option>
+                  <option value="3">3 — Satisfactory</option>
+                  <option value="2">2 — Below Expectations</option>
+                  <option value="1">1 — Poor</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="velora-field-label d-block mb-1">Headline (optional)</label>
+                <input type="text" id="review-title" class="form-control velora-input" maxlength="150" placeholder="e.g. Impeccable fabric drape">
+              </div>
+              <div class="mb-3">
+                <label class="velora-field-label d-block mb-1">Your Review</label>
+                <textarea id="review-comment" class="form-control velora-input" rows="3" minlength="5" required placeholder="Share your experience with sizing, fabric, and finish..."></textarea>
+              </div>
+              <button type="submit" class="btn velora-btn-dark btn-sm w-100">Submit Review</button>
+            </form>
+          {% else %}
+            <div class="bg-white border p-4">
+              <p class="small text-muted mb-3">Sign in to share your thoughts on fit, fabric, and craftsmanship.</p>
+              <a href="/login?next=/products/{{ product.slug }}" class="btn velora-btn-outline btn-sm">Sign In to Review</a>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="col-12 col-lg-7">
+          <div id="pd-reviews-list" class="d-flex flex-column gap-3">
+            {% if reviews %}
+              {% for rev in reviews %}
+                <div class="bg-white border p-4">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                      <span class="fw-medium">{{ rev.user.full_name if rev.user else 'VÉLORA Client' }}</span>
+                      <span class="ms-2 small text-warning">
+                        {% for _ in range(rev.rating) %}<i class="fa-solid fa-star"></i>{% endfor %}
+                      </span>
+                    </div>
+                    <span class="small text-muted">{{ rev.created_at.strftime('%d %b %Y') }}</span>
+                  </div>
+                  {% if rev.title %}<h6 class="mb-1">{{ rev.title }}</h6>{% endif %}
+                  <p class="small text-muted mb-0">{{ rev.comment }}</p>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="bg-white border p-4 text-muted small">No client reviews yet. Be the first to review this piece.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Products -->
+    {% if related_products %}
+    <div class="mt-5 pt-5 border-top">
+      <p class="velora-eyebrow mb-1">Complementary Pieces</p>
+      <h2 class="velora-serif-title fs-2 mb-4">You May Also Like</h2>
+      <div class="row g-4">
+        {% for product in related_products %}
+          <div class="col-6 col-lg-3">
+            {% include "partials/product_card.html" %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Rule-Based Size Recommendation Modal -->
+<div class="modal fade" id="sizeRecommenderModal" tabindex="-1" aria-labelledby="sizeRecommenderLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content velora-modal-content p-4">
+      <div class="modal-header border-0 px-0 pt-0">
+        <div>
+          <p class="velora-eyebrow mb-1">Fit Assistant</p>
+          <h5 class="velora-serif-title fs-3 mb-0" id="sizeRecommenderLabel">Find Your Recommended Size</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body px-0">
+        <form id="size-recommender-form" class="d-flex flex-column gap-3">
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="velora-field-label d-block mb-1">Height (cm) *</label>
+              <input type="number" id="sr-height" class="form-control velora-input" min="120" max="230" value="175" required>
+            </div>
+            <div class="col-6">
+              <label class="velora-field-label d-block mb-1">Weight (kg) *</label>
+              <input type="number" id="sr-weight" class="form-control velora-input" min="30" max="200" value="70" required>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-4">
+              <label class="velora-field-label d-block mb-1">Chest (cm)</label>
+              <input type="number" id="sr-chest" class="form-control velora-input" min="60" max="160" placeholder="Optional">
+            </div>
+            <div class="col-4">
+              <label class="velora-field-label d-block mb-1">Waist (cm)</label>
+              <input type="number" id="sr-waist" class="form-control velora-input" min="50" max="150" placeholder="Optional">
+            </div>
+            <div class="col-4">
+              <label class="velora-field-label d-block mb-1">Hip (cm)</label>
+              <input type="number" id="sr-hip" class="form-control velora-input" min="60" max="165" placeholder="Optional">
+            </div>
+          </div>
+          <div>
+            <label class="velora-field-label d-block mb-1">Preferred Fit</label>
+            <select id="sr-fit" class="form-select velora-select">
+              <option value="slim">Slim — Closer to body</option>
+              <option value="regular" selected>Regular — Classic drape</option>
+              <option value="relaxed">Relaxed — Roomy silhouette</option>
+            </select>
+          </div>
+          <button type="submit" class="btn velora-btn-dark">Calculate Recommended Size</button>
+        </form>
+
+        <div id="sr-result-box" class="mt-4 p-3 border bg-light d-none">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small text-uppercase text-muted">Recommended Size</span>
+            <span class="badge text-bg-dark rounded-0" id="sr-confidence"></span>
+          </div>
+          <div class="fs-3 velora-serif-title fw-semibold mb-2" id="sr-size-output"></div>
+          <p class="small mb-2" id="sr-explanation"></p>
+          <p class="small text-muted mb-0" id="sr-disclaimer" style="font-size: 0.78rem;"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Size Guide Modal -->
+<div class="modal fade" id="sizeGuideModal" tabindex="-1" aria-labelledby="sizeGuideLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content velora-modal-content p-4">
+      <div class="modal-header border-0 px-0 pt-0">
+        <h5 class="velora-serif-title fs-3 mb-0" id="sizeGuideLabel">VÉLORA Garment Size Guide (cm)</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body px-0">
+        <div class="table-responsive">
+          <table class="table table-bordered small mb-0">
+            <thead class="table-light">
+              <tr><th>Size</th><th>Chest (cm)</th><th>Waist (cm)</th><th>Hip (cm)</th><th>Denim Equiv.</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>XS</td><td>82 – 86</td><td>66 – 71</td><td>88 – 92</td><td>28</td></tr>
+              <tr><td>S</td><td>87 – 94</td><td>72 – 78</td><td>93 – 98</td><td>30</td></tr>
+              <tr><td>M</td><td>95 – 102</td><td>79 – 84</td><td>99 – 104</td><td>32</td></tr>
+              <tr><td>L</td><td>103 – 110</td><td>85 – 91</td><td>105 – 111</td><td>34</td></tr>
+              <tr><td>XL</td><td>111 – 118</td><td>92 – 99</td><td>112 – 118</td><td>36</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="product-json-payload" type="application/json">{{ product|tojson }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/product_detail.js"></script>
+{% endblock %}

@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout — VÉLORA{% endblock %}
+
+{% block content %}
+<section class="py-5" id="checkout-root">
+  <div class="container-fluid velora-container">
+    <div class="border-bottom pb-3 mb-4">
+      <p class="velora-eyebrow mb-1">Secure Checkout</p>
+      <h1 class="velora-serif-title display-5 mb-0">Complete Your Order</h1>
+    </div>
+
+    {% if not cart or not cart.items %}
+      <div class="bg-white border p-5 text-center">
+        <h3 class="velora-serif-title mb-2">Your bag is empty</h3>
+        <p class="text-muted mb-4">Add items to your shopping bag before proceeding to checkout.</p>
+        <a href="/products" class="btn velora-btn-dark">Browse Collection</a>
+      </div>
+    {% else %}
+      <!-- Step Indicator -->
+      <div class="row g-2 mb-4 text-center small text-uppercase">
+        <div class="col-3"><div class="p-2 border bg-dark text-white checkout-step-pill" data-step="1">1. Review</div></div>
+        <div class="col-3"><div class="p-2 border bg-white text-muted checkout-step-pill" data-step="2">2. Shipping</div></div>
+        <div class="col-3"><div class="p-2 border bg-white text-muted checkout-step-pill" data-step="3">3. Payment</div></div>
+        <div class="col-3"><div class="p-2 border bg-white text-muted checkout-step-pill" data-step="4">4. Confirmed</div></div>
+      </div>
+
+      <div class="row g-5" id="checkout-flow-grid">
+        <div class="col-12 col-lg-8">
+          <!-- Step 1: Cart Review -->
+          <div class="bg-white border p-4 checkout-step-panel" id="checkout-step-1">
+            <h4 class="velora-serif-title fs-3 mb-3">Step 1 — Review Your Pieces</h4>
+            <div class="d-flex flex-column gap-3 mb-4">
+              {% for item in cart.items %}
+                <div class="d-flex gap-3 pb-3 border-bottom align-items-center">
+                  <img src="{{ item.image_url }}" alt="{{ item.product_name }}" style="width: 64px; height: 82px; object-fit: cover;">
+                  <div class="flex-grow-1">
+                    <div class="fw-medium">{{ item.product_name }}</div>
+                    <div class="small text-muted">Size: {{ item.size }} &middot; Color: {{ item.color }} &middot; Qty: {{ item.quantity }}</div>
+                  </div>
+                  <div class="fw-medium">{{ format_inr(item.line_total) }}</div>
+                </div>
+              {% endfor %}
+            </div>
+            <div class="d-flex justify-content-between">
+              <a href="/cart" class="btn velora-btn-outline">Edit Bag</a>
+              <button type="button" class="btn velora-btn-dark js-goto-step" data-next="2">Continue to Shipping</button>
+            </div>
+          </div>
+
+          <!-- Step 2: Shipping Details -->
+          <div class="bg-white border p-4 checkout-step-panel d-none" id="checkout-step-2">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h4 class="velora-serif-title fs-3 mb-0">Step 2 — Shipping Details</h4>
+              <button type="button" class="btn btn-link p-0 velora-text-link small" id="btn-reuse-profile">Use Saved Profile Address</button>
+            </div>
+            <form id="checkout-shipping-form" class="row g-3"
+              data-profile-name="{{ current_user.full_name }}"
+              data-profile-phone="{{ current_user.phone or '' }}"
+              data-profile-address="{{ current_user.address_line or '' }}"
+              data-profile-city="{{ current_user.city or '' }}"
+              data-profile-state="{{ current_user.state or '' }}"
+              data-profile-postal="{{ current_user.postal_code or '' }}"
+              data-profile-country="{{ current_user.country or 'India' }}"
+            >
+              <div class="col-12 col-md-6">
+                <label class="velora-field-label d-block mb-1">Full Name *</label>
+                <input type="text" id="ship-name" class="form-control velora-input" value="{{ current_user.full_name }}" required>
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="velora-field-label d-block mb-1">Phone Number *</label>
+                <input type="tel" id="ship-phone" class="form-control velora-input" value="{{ current_user.phone or '' }}" placeholder="+91 98765 43210" required>
+              </div>
+              <div class="col-12">
+                <label class="velora-field-label d-block mb-1">Street Address *</label>
+                <input type="text" id="ship-address" class="form-control velora-input" value="{{ current_user.address_line or '' }}" placeholder="House / Flat No., Building, Street" required>
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="velora-field-label d-block mb-1">City *</label>
+                <input type="text" id="ship-city" class="form-control velora-input" value="{{ current_user.city or '' }}" required>
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="velora-field-label d-block mb-1">State *</label>
+                <input type="text" id="ship-state" class="form-control velora-input" value="{{ current_user.state or '' }}" required>
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="velora-field-label d-block mb-1">Postal Code *</label>
+                <input type="text" id="ship-postal" class="form-control velora-input" value="{{ current_user.postal_code or '' }}" required>
+              </div>
+              <div class="col-6 col-md-6">
+                <label class="velora-field-label d-block mb-1">Country *</label>
+                <input type="text" id="ship-country" class="form-control velora-input" value="{{ current_user.country or 'India' }}" required>
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="velora-field-label d-block mb-1">Delivery Notes (optional)</label>
+                <input type="text" id="ship-notes" class="form-control velora-input" placeholder="Landmark or delivery preference">
+              </div>
+              <div class="col-12 d-flex justify-content-between pt-2">
+                <button type="button" class="btn velora-btn-outline js-goto-step" data-next="1">Back</button>
+                <button type="button" class="btn velora-btn-dark" id="btn-shipping-continue">Continue to Payment</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Step 3: Payment Method -->
+          <div class="bg-white border p-4 checkout-step-panel d-none" id="checkout-step-3">
+            <h4 class="velora-serif-title fs-3 mb-3">Step 3 — Payment Method</h4>
+            <div class="d-flex flex-column gap-3 mb-4">
+              <label class="border p-3 d-flex align-items-start gap-3" style="cursor: pointer;">
+                <input class="form-check-input mt-1" type="radio" name="payment_method" value="cod" checked>
+                <div>
+                  <div class="fw-medium">Cash on Delivery (COD)</div>
+                  <div class="small text-muted">Pay via cash or UPI at your doorstep upon delivery.</div>
+                </div>
+              </label>
+
+              <label class="border p-3 d-flex align-items-start gap-3" style="cursor: pointer;">
+                <input class="form-check-input mt-1" type="radio" name="payment_method" value="online_demo">
+                <div>
+                  <div class="fw-medium">
+                    Online Payment <span class="badge text-bg-secondary rounded-0 ms-1">Demo Mode — Simulated Payment</span>
+                  </div>
+                  <div class="small text-muted">Simulates instant online payment confirmation for academic demonstration without real card processing.</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="d-flex justify-content-between">
+              <button type="button" class="btn velora-btn-outline js-goto-step" data-next="2">Back</button>
+              <button type="button" class="btn velora-btn-dark" id="btn-place-order">Place Order &middot; {{ format_inr(cart.total_amount) }}</button>
+            </div>
+          </div>
+
+          <!-- Step 4: Order Confirmation -->
+          <div class="bg-white border p-4 p-lg-5 checkout-step-panel d-none" id="checkout-step-4">
+            <p class="velora-eyebrow text-success mb-1">Order Confirmed</p>
+            <h3 class="velora-serif-title display-6 mb-3">Thank you for your order</h3>
+            <p class="text-muted mb-4">Your order number is <strong class="text-dark" id="conf-order-number"></strong>.</p>
+            <div id="conf-summary-body" class="border-top pt-3 mb-4 small"></div>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="/orders" id="conf-track-link" class="btn velora-btn-dark">Track Order</a>
+              <a href="/products" class="btn velora-btn-outline">Continue Shopping</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Summary Sidebar -->
+        <div class="col-12 col-lg-4" id="checkout-summary-col">
+          <div class="bg-white border p-4">
+            <h5 class="velora-serif-title fs-4 mb-3">Summary</h5>
+            <div class="d-flex justify-content-between small mb-2">
+              <span class="text-muted">Subtotal</span>
+              <span>{{ format_inr(cart.subtotal) }}</span>
+            </div>
+            {% if cart.discount_total and cart.discount_total > 0 %}
+            <div class="d-flex justify-content-between small mb-2">
+              <span class="text-success">Catalog Savings</span>
+              <span class="text-success">-{{ format_inr(cart.discount_total) }}</span>
+            </div>
+            {% endif %}
+            <div class="d-flex justify-content-between small mb-2">
+              <span class="text-muted">Shipping</span>
+              <span>{{ 'Free' if cart.shipping_fee == 0 else format_inr(cart.shipping_fee) }}</span>
+            </div>
+            <div class="d-flex justify-content-between small mb-3 pb-3 border-bottom">
+              <span class="text-muted">GST (5%)</span>
+              <span>{{ format_inr(cart.tax_amount) }}</span>
+            </div>
+            <div class="d-flex justify-content-between fw-semibold fs-5">
+              <span>Total</span>
+              <span>{{ format_inr(cart.total_amount) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/cart_checkout.js"></script>
+{% endblock %}

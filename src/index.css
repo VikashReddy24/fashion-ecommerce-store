@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+:root {
+  --velora-ivory: #F7F5F0;
+  --velora-white: #FFFFFF;
+  --velora-black: #171717;
+  --velora-charcoal: #292929;
+  --velora-muted: #777777;
+  --velora-sand: #D8CBB8;
+  --velora-olive: #70745B;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--velora-ivory);
+  color: var(--velora-black);
+}
+
+.font-editorial {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

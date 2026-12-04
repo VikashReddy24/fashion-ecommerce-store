@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — VÉLORA{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container-fluid velora-container">
+    <div class="mx-auto bg-white border p-4 p-lg-5" style="max-width: 860px;">
+      {% if page_key == 'about' %}
+        <p class="velora-eyebrow mb-1">The House</p>
+        <h1 class="velora-serif-title display-5 mb-4">About VÉLORA</h1>
+        <p class="lead text-muted mb-4">VÉLORA is an editorial fashion house dedicated to quiet confidence, architectural silhouettes, and honest natural materials.</p>
+        <p class="text-muted">Every capsule is developed in small production runs using combed Supima cotton, Normandy flax linen, brushed wool blends, and vegetable-tanned leather. Rather than chasing disposable micro-trends, our studio refines core proportions season after season.</p>
+      {% elif page_key == 'contact' %}
+        <p class="velora-eyebrow mb-1">Client Care</p>
+        <h1 class="velora-serif-title display-5 mb-4">Contact Our Atelier</h1>
+        <p class="text-muted mb-3">Our client care team is available Monday through Saturday, 10:00 AM – 7:00 PM IST.</p>
+        <ul class="list-unstyled small text-muted d-flex flex-column gap-2">
+          <li><strong>Email:</strong> concierge@velora.example</li>
+          <li><strong>Phone:</strong> +91 22 4000 8290</li>
+          <li><strong>Studio Address:</strong> 14 Kala Ghoda Precinct, Fort, Mumbai 400001</li>
+        </ul>
+      {% elif page_key == 'shipping' %}
+        <p class="velora-eyebrow mb-1">Client Policies</p>
+        <h1 class="velora-serif-title display-5 mb-4">Shipping &amp; Returns</h1>
+        <h5 id="shipping" class="velora-serif-title fs-3 mt-4">Complimentary &amp; Standard Shipping</h5>
+        <p class="text-muted">Orders above ₹2,499 qualify for complimentary tracked express shipping across India. Orders under ₹2,499 incur a flat ₹149 shipping fee.</p>
+        <h5 id="returns" class="velora-serif-title fs-3 mt-4">14-Day Returns &amp; Exchanges</h5>
+        <p class="text-muted mb-0">Items may be returned or exchanged within 14 days of delivery provided original tags, garment bags, and unwashed condition are preserved.</p>
+      {% elif page_key == 'privacy' %}
+        <p class="velora-eyebrow mb-1">Legal</p>
+        <h1 class="velora-serif-title display-5 mb-4">Privacy Policy</h1>
+        <p class="text-muted mb-0">VÉLORA collects only the personal and shipping information strictly necessary to manage your account, persist your shopping bag, and fulfill orders. Passwords are salted and hashed with bcrypt, and authentication tokens are transmitted over HttpOnly cookies.</p>
+      {% elif page_key == 'terms' %}
+        <p class="velora-eyebrow mb-1">Legal</p>
+        <h1 class="velora-serif-title display-5 mb-4">Terms of Service</h1>
+        <p class="text-muted mb-0">All product prices are listed in Indian Rupees (INR). Inventory is reserved only upon checkout completion. Demo online payments simulate instant authorization for evaluation purposes.</p>
+      {% else %}
+        <p class="velora-eyebrow mb-1">HTTP {{ error_code or 404 }}</p>
+        <h1 class="velora-serif-title display-5 mb-3">{{ page_title }}</h1>
+        <p class="text-muted mb-4">{{ error_detail or 'The requested page could not be found.' }}</p>
+        <a href="/" class="btn velora-btn-dark">Return to Storefront</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

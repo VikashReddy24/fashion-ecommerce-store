@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account — VÉLORA{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container-fluid velora-container">
+    <div class="mx-auto bg-white border p-4 p-md-5" style="max-width: 540px;">
+      <p class="velora-eyebrow mb-1">Client Registration</p>
+      <h1 class="velora-serif-title fs-1 mb-3">Create Account</h1>
+      <p class="small text-muted mb-4">Join VÉLORA for persisted shopping bags, saved wishlists, and effortless checkout.</p>
+
+      <div id="register-error" class="alert alert-danger rounded-0 small d-none"></div>
+
+      <form id="register-form" data-next="{{ next_url or '/' }}" class="row g-3">
+        <div class="col-6">
+          <label class="velora-field-label d-block mb-1">First Name *</label>
+          <input type="text" id="reg-first" class="form-control velora-input" required>
+        </div>
+        <div class="col-6">
+          <label class="velora-field-label d-block mb-1">Last Name *</label>
+          <input type="text" id="reg-last" class="form-control velora-input" required>
+        </div>
+        <div class="col-12">
+          <label class="velora-field-label d-block mb-1">Username *</label>
+          <input type="text" id="reg-username" class="form-control velora-input" minlength="3" pattern="[a-zA-Z0-9_.-]+" required>
+        </div>
+        <div class="col-12">
+          <label class="velora-field-label d-block mb-1">Email Address *</label>
+          <input type="email" id="reg-email" class="form-control velora-input" required>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="velora-field-label d-block mb-1">Password *</label>
+          <input type="password" id="reg-password" class="form-control velora-input" minlength="8" required>
+          <div class="form-text small">Min 8 characters, with letters &amp; numbers.</div>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="velora-field-label d-block mb-1">Confirm Password *</label>
+          <input type="password" id="reg-confirm" class="form-control velora-input" minlength="8" required>
+        </div>
+        <div class="col-12 pt-2">
+          <button type="submit" class="btn velora-btn-dark w-100">Create Account</button>
+        </div>
+      </form>
+
+      <div class="border-top mt-4 pt-3 text-center small">
+        Already have an account? <a href="/login{% if next_url and next_url != '/' %}?next={{ next_url|urlencode }}{% endif %}" class="velora-text-link fw-medium">Sign in</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/auth_profile.js"></script>
+{% endblock %}

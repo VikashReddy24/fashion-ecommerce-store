@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Wishlist — VÉLORA{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container-fluid velora-container">
+    <div class="border-bottom pb-3 mb-4 d-flex justify-content-between align-items-end">
+      <div>
+        <p class="velora-eyebrow mb-1">Curated Archive</p>
+        <h1 class="velora-serif-title display-5 mb-0">Your Wishlist</h1>
+      </div>
+      <a href="/products" class="velora-text-link">Browse More &rarr;</a>
+    </div>
+
+    {% if products %}
+      <div class="row g-4">
+        {% for product in products %}
+          <div class="col-6 col-lg-3">
+            {% include "partials/product_card.html" %}
+            <div class="mt-2 d-grid">
+              <button type="button" class="btn velora-btn-dark btn-sm js-quick-view" data-product-id="{{ product.id }}">
+                Move to Bag
+              </button>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="bg-white border p-5 text-center">
+        <h3 class="velora-serif-title mb-2">Your wishlist is empty</h3>
+        <p class="text-muted mb-4">Tap the heart icon on any piece to save it here for later.</p>
+        <a href="/products" class="btn velora-btn-dark">Explore Collection</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

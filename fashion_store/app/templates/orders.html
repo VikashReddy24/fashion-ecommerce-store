@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Order History — VÉLORA{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container-fluid velora-container">
+    <div class="border-bottom pb-3 mb-4 d-flex justify-content-between align-items-end">
+      <div>
+        <p class="velora-eyebrow mb-1">Client Purchases</p>
+        <h1 class="velora-serif-title display-5 mb-0">Order History</h1>
+      </div>
+      <a href="/profile" class="velora-text-link">Back to Profile</a>
+    </div>
+
+    {% if orders %}
+      <div class="d-flex flex-column gap-3">
+        {% for order in orders %}
+          <div class="bg-white border p-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 pb-3 border-bottom">
+              <div>
+                <div class="fw-semibold">{{ order.order_number }}</div>
+                <div class="small text-muted">Placed on {{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+              </div>
+              <div class="d-flex align-items-center gap-3">
+                <span class="badge text-bg-dark rounded-0 px-3 py-2">{{ order.status }}</span>
+                <span class="fw-semibold">{{ format_inr(order.total_amount) }}</span>
+                <a href="/orders/{{ order.id }}" class="btn velora-btn-outline btn-sm">View &amp; Track</a>
+              </div>
+            </div>
+            <div class="pt-3 d-flex flex-wrap gap-3">
+              {% for item in order.items %}
+                <div class="d-flex align-items-center gap-2 small">
+                  <img src="{{ item.image_url_snapshot }}" alt="{{ item.product_name_snapshot }}" style="width: 40px; height: 50px; object-fit: cover;">
+                  <span>{{ item.product_name_snapshot }} ({{ item.size_snapshot }}) &times; {{ item.quantity }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="bg-white border p-5 text-center">
+        <h3 class="velora-serif-title mb-2">No orders placed yet</h3>
+        <p class="text-muted mb-4">When you place an order, it will appear here with real-time tracking.</p>
+        <a href="/products" class="btn velora-btn-dark">Start Shopping</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
