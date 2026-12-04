@@ -148,20 +148,6 @@ Run the automated `pytest` suite (uses an isolated in-memory SQLite database so 
 ```powershell
 pytest -v
 ```
-
----
-
-## Screenshots
-
-Save captured screenshots inside `docs/screenshots/`:
-1. `01_homepage_desktop.png`
-2. `02_catalog_filters_desktop.png`
-3. `03_product_detail_size_recommender.png`
-4. `04_cart_and_checkout.png`
-5. `05_orders_timeline.png`
-6. `06_admin_dashboard_and_variants.png`
-7. `07_mobile_responsive_storefront.png`
-
 ---
 
 ## Security Notes & Demo Limitations
