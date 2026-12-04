@@ -6,7 +6,7 @@
 
 This contains everything you need to run your app locally.
 
-View your app in AI Studio: https://ai.studio/apps/6ecab0bd-6500-4fe8-9c49-9bbd4e352a4f
+View your app in AI Studio: [https://ai.studio/apps/6ecab0bd-6500-4fe8-9c49-9bbd4e352a4f](https://velora-3312.ai.studio/)
 
 ## Run Locally
 
